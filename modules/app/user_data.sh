@@ -1,5 +1,7 @@
 #!/bin/bash
 # Boot script for each app instance: nginx serving a status page and /health.
+# app_name and db_host are filled in by Terraform's templatefile().
+# shellcheck disable=SC2154
 set -euo pipefail
 
 dnf install -y nginx nmap-ncat
