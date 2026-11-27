@@ -1,0 +1,10 @@
+# Copy to terraform.tfvars and adjust. terraform.tfvars is git-ignored.
+name        = "ha-demo"
+environment = "dev"
+region      = "ap-south-1"
+
+# Cost knobs for a short demo
+single_nat_gateway = true
+db_multi_az        = true # set false to halve the DB cost while experimenting
+
+alert_email = "" # your email, to receive alarm notifications

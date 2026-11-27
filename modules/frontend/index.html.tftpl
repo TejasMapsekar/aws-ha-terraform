@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>${app_name}</title>
+</head>
+<body style="font-family:sans-serif;max-width:40rem;margin:3rem auto;padding:0 1rem">
+  <h1>${app_name}</h1>
+  <p>This page is served from a <b>private S3 bucket</b> through <b>CloudFront</b>.</p>
+  <p>The application tier sits behind an Application Load Balancer:
+     <a href="http://${api_url}">http://${api_url}</a></p>
+</body>
+</html>

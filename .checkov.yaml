@@ -1,0 +1,32 @@
+# Checks deliberately skipped for this demo, each with the reason.
+# Every other check must pass in CI. For a production account, revisit the
+# "cost" and "needs a domain" items first.
+framework:
+  - terraform
+compact: true
+skip-check:
+  # --- needs a registered domain + ACM certificate (supported via variables)
+  - CKV_AWS_2      # ALB HTTPS listener: enabled when alb_certificate_arn is set
+  - CKV_AWS_103    # TLS 1.2 on ALB: the HTTPS listener uses ELBSecurityPolicy-TLS13-1-2-2021-06
+  - CKV2_AWS_20    # HTTP->HTTPS redirect: enabled automatically with a certificate
+  - CKV2_AWS_42    # CloudFront custom certificate: needs domain_name
+  - CKV_AWS_378    # HTTP to targets: TLS terminates at the ALB inside a private VPC
+  - CKV_AWS_260    # port 80 open on the ALB is the public entry point; app SG allows only the ALB SG
+  # --- cost: worth it in production, not for a same-day demo
+  - CKV2_AWS_28    # WAF on ALB (~$5/month + rules)
+  - CKV_AWS_68     # WAF on CloudFront
+  - CKV2_AWS_47    # WAF Log4j managed rule (follows from the WAF skip)
+  - CKV_AWS_91     # ALB access logs bucket
+  - CKV_AWS_86     # CloudFront access logs
+  - CKV_AWS_18     # S3 access logging
+  - CKV_AWS_144    # S3 cross-region replication for a static demo page
+  - CKV_AWS_145    # SSE-KMS on S3: SSE-S3 (AES256) is enabled
+  - CKV_AWS_158    # KMS key for the flow-log group: default CloudWatch encryption is on
+  - CKV_AWS_338    # 1-year log retention: 14 days is enough for a demo
+  - CKV_AWS_118    # RDS enhanced monitoring: CloudWatch alarms cover CPU and storage
+  - CKV_AWS_353    # Performance Insights: not used on db.t3.micro
+  # --- not applicable to this design
+  - CKV_AWS_310    # CloudFront origin failover: single static origin
+  - CKV_AWS_374    # geo restriction: the site is meant to be public
+  - CKV2_AWS_62    # S3 event notifications: nothing consumes them
+  - CKV_AWS_394    # AZ list is sliced to var.az_count, so new AZs never change it

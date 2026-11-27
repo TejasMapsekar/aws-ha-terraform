@@ -1,0 +1,41 @@
+name: terraform-ci
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: hashicorp/setup-terraform@v3
+      - name: Format
+        run: terraform fmt -recursive -check
+      - name: Init (no backend)
+        run: terraform init -backend=false -input=false
+      - name: Validate
+        run: terraform validate
+      - uses: terraform-linters/setup-tflint@v4
+      - name: TFLint (AWS ruleset)
+        run: |
+          tflint --init
+          tflint --recursive --format compact
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+      - name: Shell script lint
+        run: shellcheck scripts/*.sh modules/app/user_data.sh
+
+  security-scan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: pip install checkov
+      - name: Checkov (accepted risks are listed with reasons in .checkov.yaml)
+        run: checkov -d . --config-file .checkov.yaml --compact
